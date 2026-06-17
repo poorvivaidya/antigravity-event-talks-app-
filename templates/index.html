@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Explore, search, filter and tweet about the latest Google BigQuery Release Notes. A modern, dynamic explorer for cloud practitioners.">
+    <title>BigQuery Release Notes Explorer & Share</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Link CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Top Decorative Gradient Bar -->
+    <div class="top-gradient-bar"></div>
+
+    <div class="app-container">
+        <!-- Header Section -->
+        <header class="app-header">
+            <div class="header-logo-title">
+                <div class="logo-wrapper">
+                    <!-- Custom SVG Logo representing Cloud + BigQuery Data -->
+                    <svg viewBox="0 0 24 24" width="32" height="32" class="logo-svg">
+                        <path fill="url(#blue-gradient)" d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/>
+                        <circle cx="12" cy="11" r="2.5" fill="#ffffff" opacity="0.9"/>
+                        <path d="M12 13.5v4M9.5 15.5h5" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+                        <defs>
+                            <linearGradient id="blue-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#38bdf8" />
+                                <stop offset="100%" stop-color="#8b5cf6" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="title-meta">
+                    <h1 id="main-heading">BigQuery Release Explorer</h1>
+                    <p class="subtitle">Stay updated with Google Cloud BigQuery releases and share them on X (Twitter).</p>
+                </div>
+            </div>
+
+            <!-- Sync controls -->
+            <div class="header-actions">
+                <div class="sync-status" id="sync-status">
+                    <span class="status-dot green"></span>
+                    <span class="status-text" id="sync-status-text">Checking status...</span>
+                </div>
+                <button id="refresh-button" class="btn-primary" aria-label="Refresh release notes">
+                    <!-- Spin SVG Icon -->
+                    <svg class="icon spinner-icon" id="spinner-icon" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                    </svg>
+                    <span>Refresh Feed</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Toast Notifications (Copied to Clipboard, etc.) -->
+        <div id="toast-notification" class="toast hidden">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span id="toast-message">Copied to clipboard!</span>
+        </div>
+
+        <!-- Main Layout (Split Pane Dashboard) -->
+        <main class="dashboard-layout">
+            
+            <!-- Left Panel: Filter & Feed List -->
+            <section class="left-panel">
+                <!-- Filter Bar -->
+                <div class="filter-card">
+                    <div class="search-box">
+                        <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" id="search-input" placeholder="Search release notes by keyword (e.g. Gemini, SQL, Table)..." aria-label="Search release notes">
+                        <button id="clear-search" class="clear-btn hidden" aria-label="Clear search">
+                            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="filter-row">
+                        <!-- Category Filters (Pills) -->
+                        <div class="category-filters" id="category-filters" role="group" aria-label="Filter updates by type">
+                            <button class="pill active" data-type="all">All</button>
+                            <button class="pill" data-type="Feature"><span class="pill-badge feature"></span>Feature</button>
+                            <button class="pill" data-type="Announcement"><span class="pill-badge announcement"></span>Announcement</button>
+                            <button class="pill" data-type="Issue"><span class="pill-badge issue"></span>Issue</button>
+                            <button class="pill" data-type="Change"><span class="pill-badge change"></span>Change</button>
+                            <button class="pill" data-type="Deprecation"><span class="pill-badge deprecation"></span>Deprecation</button>
+                        </div>
+
+                        <!-- Sort Toggle -->
+                        <div class="sort-selector-wrapper">
+                            <label for="sort-select" class="sr-only">Sort Order</label>
+                            <select id="sort-select" class="select-input" aria-label="Sort updates">
+                                <option value="newest">Newest First</option>
+                                <option value="oldest">Oldest First</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Meta details: counts -->
+                    <div class="results-meta">
+                        <span id="results-count">Showing 0 updates</span>
+                        <span id="active-filters-desc" class="active-filters-desc"></span>
+                    </div>
+                </div>
+
+                <!-- Feed Content Area -->
+                <div class="feed-container" id="feed-container">
+                    <!-- Skeleton Loader (displayed during fetches) -->
+                    <div class="skeleton-loader" id="skeleton-loader">
+                        <div class="skeleton-card">
+                            <div class="skeleton-header">
+                                <div class="skeleton-pill"></div>
+                                <div class="skeleton-date"></div>
+                            </div>
+                            <div class="skeleton-line full"></div>
+                            <div class="skeleton-line partial"></div>
+                            <div class="skeleton-footer"></div>
+                        </div>
+                        <div class="skeleton-card">
+                            <div class="skeleton-header">
+                                <div class="skeleton-pill"></div>
+                                <div class="skeleton-date"></div>
+                            </div>
+                            <div class="skeleton-line full"></div>
+                            <div class="skeleton-line partial"></div>
+                            <div class="skeleton-footer"></div>
+                        </div>
+                        <div class="skeleton-card">
+                            <div class="skeleton-header">
+                                <div class="skeleton-pill"></div>
+                                <div class="skeleton-date"></div>
+                            </div>
+                            <div class="skeleton-line full"></div>
+                            <div class="skeleton-line partial"></div>
+                            <div class="skeleton-footer"></div>
+                        </div>
+                    </div>
+
+                    <!-- Error State (hidden by default) -->
+                    <div class="error-state hidden" id="error-state">
+                        <div class="error-illustration">
+                            <svg viewBox="0 0 24 24" width="48" height="48" stroke="#ef4444" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="9" y1="9" x2="15" y2="15"></line>
+                                <line x1="15" y1="9" x2="9" y2="15"></line>
+                            </svg>
+                        </div>
+                        <h3>Oops! Failed to load feed</h3>
+                        <p id="error-message">Could not fetch release notes from Google. Please check your internet connection or try again.</p>
+                        <button id="retry-button" class="btn-secondary">
+                            Try Again
+                        </button>
+                    </div>
+
+                    <!-- Empty State (hidden by default) -->
+                    <div class="empty-state hidden" id="empty-state">
+                        <div class="empty-illustration">
+                            <svg viewBox="0 0 24 24" width="48" height="48" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                        </div>
+                        <h3>No release notes found</h3>
+                        <p>No updates match your search keyword or selected category filter.</p>
+                        <button id="reset-filters-btn" class="btn-link">Reset all filters</button>
+                    </div>
+
+                    <!-- Dynamic Cards injected here -->
+                    <div class="cards-list" id="cards-list"></div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Selection & Tweet Composer -->
+            <aside class="right-panel">
+                <div class="composer-card sticky-card">
+                    <!-- Prompt State when nothing selected -->
+                    <div class="composer-prompt" id="composer-prompt">
+                        <div class="prompt-icon">
+                            <!-- Premium SVG showing Selection & Twitter Share -->
+                            <svg viewBox="0 0 24 24" width="64" height="64" class="animated-icon">
+                                <path fill="none" stroke="url(#accent-gradient)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14h-2v-2h2zm0-4h-2V7h2z"/>
+                                <defs>
+                                    <linearGradient id="accent-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#38bdf8" />
+                                        <stop offset="100%" stop-color="#8b5cf6" />
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                        <h3>No Update Selected</h3>
+                        <p>Select any specific update from the release list on the left to review its details and prepare a Tweet about it.</p>
+                    </div>
+
+                    <!-- Composer Form state (visible when card is selected) -->
+                    <div class="composer-form hidden" id="composer-form">
+                        <div class="composer-header">
+                            <div class="composer-title-wrapper">
+                                <span class="badge" id="composer-badge">Feature</span>
+                                <span class="composer-date" id="composer-date">June 15, 2026</span>
+                            </div>
+                            <button id="close-composer-btn" class="close-composer-btn" aria-label="Deselect update">
+                                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </button>
+                        </div>
+                        
+                        <div class="composer-update-preview">
+                            <h4 class="preview-label">Update Content Preview</h4>
+                            <div class="scrollable-preview-content" id="composer-preview-content">
+                                <!-- Preview HTML goes here -->
+                            </div>
+                            <a id="composer-original-link" href="#" target="_blank" class="original-link" rel="noopener noreferrer">
+                                <span>View original release note page</span>
+                                <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                    <polyline points="15 3 21 3 21 9"></polyline>
+                                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                                </svg>
+                            </a>
+                        </div>
+
+                        <!-- Tweet Drafting Interface -->
+                        <div class="tweet-editor">
+                            <div class="label-row">
+                                <label for="tweet-textarea" class="preview-label">Compose Tweet</label>
+                                <button id="reset-tweet-btn" class="reset-draft-btn" title="Reset to default template">
+                                    Reset Template
+                                </button>
+                            </div>
+                            <textarea id="tweet-textarea" class="tweet-textarea" rows="6" placeholder="What's happening?"></textarea>
+                            
+                            <div class="editor-footer">
+                                <span id="character-counter" class="char-counter">0 / 280</span>
+                                <span id="limit-warning" class="limit-warning hidden">Exceeds standard 280 char limit</span>
+                            </div>
+                        </div>
+
+                        <div class="composer-actions">
+                            <button id="copy-tweet-btn" class="btn-secondary w-full" aria-label="Copy tweet draft to clipboard">
+                                <svg class="icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                                <span>Copy Text</span>
+                            </button>
+                            
+                            <button id="share-tweet-btn" class="btn-twitter w-full" aria-label="Share update on X">
+                                <!-- Twitter / X Custom SVG Icon -->
+                                <svg class="icon x-logo-svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                                </svg>
+                                <span>Tweet on X</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <footer class="app-footer">
+            <p>BigQuery Release Notes feeds are provided by Google Cloud. This application is an independent client tool. Built with Flask &amp; CSS Glassmorphism.</p>
+        </footer>
+    </div>
+
+    <!-- Main JavaScript Logic -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
